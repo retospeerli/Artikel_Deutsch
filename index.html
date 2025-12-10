@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Artikel-Training – der / die / das</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app {
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding: 2rem 2.5rem;
+      max-width: 780px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #4b5563;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+    }
+    .center { text-align: center; }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6b7280;
+      margin-top: 0.4rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .choice-btn {
+      padding: 0.8rem 0.6rem;
+      border-radius: 14px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease,
+                  border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-btn.selected {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 5px 15px rgba(37,99,235,0.35);
+    }
+    .choice-btn:active { transform: translateY(1px); }
+
+    .selected-info {
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-align: center;
+      min-height: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .primary-btn {
+      margin-top: 0.9rem;
+      width: 100%;
+      padding: 0.7rem 1rem;
+      font-size: 1.05rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #2563eb;
+      color: white;
+      font-weight: 600;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s ease;
+    }
+    .primary-btn:hover { background: #1d4ed8; }
+    .primary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .primary-btn:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .secondary-btn {
+      margin-top: 0.4rem;
+      width: 100%;
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+      background: #f9fafb;
+      color: #111827;
+      font-weight: 500;
+      transition: transform 0.05s ease, box-shadow 0.05s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .secondary-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+    }
+    .secondary-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    .hidden { display: none; }
+
+    /* Quizbereich */
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-top: 0.3rem;
+    }
+    .timer {
+      font-weight: 700;
+    }
+    .timer.low { color: #b91c1c; }
+
+    .word-display {
+      font-size: 2.6rem;
+      font-weight: 700;
+      margin: 1rem 0 0.8rem;
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    .tagline {
+      font-size: 0.9rem;
+      text-align: center;
+      color: #6b7280;
+      margin-top: 0.2rem;
+    }
+
+    .article-grid {
+      margin-top: 0.8rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+    .article-btn {
+      padding: 0.7rem 0.5rem;
+      border-radius: 14px;
+      border: 2px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease,
+                  border-color 0.15s ease, box-shadow 0.15s ease;
+      text-align: center;
+      color: #111827;
+    }
+    .article-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* Farben für die Artikel */
+    .article-btn.der {
+      background: #60a5fa; /* blau */
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .article-btn.der:hover { background: #3b82f6; }
+
+    .article-btn.die {
+      background: #f472b6; /* pink */
+      border-color: #db2777;
+      color: #fff;
+    }
+    .article-btn.die:hover { background: #ec4899; }
+
+    .article-btn.das {
+      background: #34d399; /* grün */
+      border-color: #059669;
+      color: #fff;
+    }
+    .article-btn.das:hover { background: #22c55e; }
+
+    .feedback {
+      min-height: 1.4rem;
+      margin-top: 0.6rem;
+      font-weight: 500;
+      text-align: center;
+    }
+    .feedback.ok { color: #15803d; }
+    .feedback.error { color: #b91c1c; }
+
+    .stats {
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      color: #374151;
+    }
+
+    /* Arena / Ringkampf */
+    .arena-wrapper {
+      margin-top: 1rem;
+      padding: 0.8rem;
+      border-radius: 14px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+    }
+    .arena-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+    .score {
+      font-weight: 600;
+    }
+    .arena {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .fighter {
+      font-size: 2.1rem;
+    }
+    .track {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 0.12rem;
+      align-items: center;
+    }
+    .track-cell {
+      height: 14px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      position: relative;
+    }
+    .track-cell.mid {
+      background: #d1d5db;
+    }
+    .marker {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.08);
+    }
+
+    #result-screen h2 {
+      margin-bottom: 0.3rem;
+    }
+    #result-summary {
+      font-size: 0.95rem;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Artikel-Training – der / die / das</h1>
+  <div class="subtitle">
+    Bestimme den richtigen bestimmten Artikel von Nomen aus dem Grundwortschatz.<br>
+    Training ohne Timer oder als Wettkampf gegen den Roboter.
+  </div>
+
+  <!-- STARTSCREEN -->
+  <div id="start-screen">
+    <div class="section-title">Modus wählen</div>
+    <div class="choice-grid" id="mode-grid">
+      <button type="button" class="choice-btn mode-btn" data-mode="training">
+        Training (ohne Timer, ohne Wettkampf)
+      </button>
+      <button type="button" class="choice-btn mode-btn" data-mode="t3">
+        Wettkampf – 3&nbsp;s pro Wort
+      </button>
+      <button type="button" class="choice-btn mode-btn" data-mode="t5">
+        Wettkampf – 5&nbsp;s pro Wort
+      </button>
+      <button type="button" class="choice-btn mode-btn" data-mode="t10">
+        Wettkampf – 10&nbsp;s pro Wort
+      </button>
+    </div>
+
+    <div class="selected-info" id="selected-info"></div>
+    <button class="primary-btn" id="start-btn" disabled>Los geht's!</button>
+  </div>
+
+  <!-- QUIZSCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div class="info-row">
+      <div id="mode-label"></div>
+      <div class="timer" id="timer-display"></div>
+    </div>
+
+    <div class="word-display" id="word-display">Kind</div>
+    <div class="tagline">Klicke den passenden Artikel an.</div>
+
+    <div class="article-grid">
+      <button type="button" class="article-btn der" data-article="der">der</button>
+      <button type="button" class="article-btn die" data-article="die">die</button>
+      <button type="button" class="article-btn das" data-article="das">das</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="stats">
+      Nomen gelöst: <span id="stat-questions">0</span><br>
+      Richtig: <span id="stat-correct">0</span>, Falsch: <span id="stat-wrong">0</span><br>
+      Wettkampf-Punkte (nur im Wettkampf):<br>
+      Du: <span id="stat-player">0</span> – Roboter: <span id="stat-pc">0</span>
+    </div>
+
+    <div class="arena-wrapper" id="arena-wrapper">
+      <div class="arena-header">
+        <div class="score" id="score-text">0 : 0</div>
+        <div style="font-size:0.85rem;color:#6b7280;">
+          Richtig: ein Schritt nach rechts<br>
+          Falsch / Zeit abgelaufen: ein Schritt nach links<br>
+          4 Schritte = 1 Punkt
+        </div>
+      </div>
+      <div class="arena">
+        <div class="fighter">🤖</div>
+        <div class="track" id="track"></div>
+        <div class="fighter">🧑‍🎓</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTSCREEN -->
+  <div id="result-screen" class="hidden center">
+    <h2 id="result-title">Fertig!</h2>
+    <p id="result-summary"></p>
+    <p style="margin-top:0.8rem; font-size:0.9rem; color:#4b5563;">
+      Wenn du mit deinem Wettkampf zufrieden bist, klicke auf <strong>„Fertig“</strong>,<br>
+      damit LearningView den Auftrag als erledigt markiert.<br>
+      Mit <strong>„Nochmals spielen“</strong> kannst du einen neuen Kampf starten.
+    </p>
+    <button class="primary-btn" id="finish-btn">Fertig</button>
+    <button class="secondary-btn" id="again-btn">Nochmals spielen</button>
+  </div>
+</div>
+
+<!-- Audio-WAV-Dateien im Ordner audio/ -->
+<audio id="sound-correct"   src="audio/correct.wav"   preload="auto"></audio>
+<audio id="sound-error"     src="audio/error.wav"     preload="auto"></audio>
+<audio id="sound-roundwon"  src="audio/roundwon.wav"  preload="auto"></audio>
+<audio id="sound-roundlost" src="audio/roundlost.wav" preload="auto"></audio>
+<audio id="sound-gamewon"   src="audio/gamewon.wav"   preload="auto"></audio>
+<audio id="sound-youwon"    src="audio/youwon.wav"    preload="auto"></audio>
+<audio id="sound-gamelost"  src="audio/gamelost.wav"  preload="auto"></audio>
+
+<script>
+  // --- Konfiguration ---
+  const STEP_WIN = 4;      // 4 Schritte nach links/rechts = Punkt
+  const POINTS_TO_WIN = 3; // 3 Punkte = Spielende
+
+  const TIME_LIMITS = {
+    t3: 3,
+    t5: 5,
+    t10: 10
+  };
+
+  // --- Wortlisten: Grundwortschatz, je >100 Nomen pro Artikel ---
+  const NOUNS = {
+    der: [
+      "vater","bruder","onkel","opa","junge","mann","lehrer","schüler","freund","nachbar",
+      "tisch","stuhl","schrank","boden","teppich","stuhlbein","baum","busch","wald","rasen",
+      "garten","park","spielplatz","hof","weg","sandkasten","zaun","turm","bahnhof","flughafen",
+      "bus","zug","bahnsteig","fahrer","helm","roller","zugführer","arzt","polizist","postbote",
+      "hund","kater","hahn","hase","fisch","vogel","pinguin","affe","löwe","tiger",
+      "regen","schnee","wind","sturm","nebel","donner","blitz","regenbogen","fluss","see",
+      "berg","waldweg","stein","mond","stern","himmel","sonnenaufgang","sonnenuntergang","morgen","abend",
+      "tag","sommer","winter","herbst","frühling","ball","fußball","würfel","stift","bleistift",
+      "kugelschreiber","pinsel","radiergummi","lineal","rucksack","schulweg","turnbeutel","computer","bildschirm","schirm",
+      "stuhlkreis","schulhof","werkraum","musikraum","turnsaal","spitzer","kleber","kiosk","becher","löffelhalter",
+      "becherhalter","tellerständer","wasserhahn","papierkorb","mülleimer","briefkasten","fahrradständer","zebrastreifen","spielplatzturm","kletterturm"
+    ],
+    die: [
+      "mutter","schwester","oma","tante","frau","lehrerin","schülerin","freundin","familie","klasse",
+      "schule","tür","wand","decke","lampe","tafel","uhr","treppe","glocke","klingel",
+      "straße","kreuzung","ampel","haltestelle","bahn","bahnlinie","brücke","insel","wiese","wolke",
+      "sonne","erde","luft","blume","pflanze","rose","tulpe","sonnenblume","wiese","wüste",
+      "stadt","gemeinde","garage","küche","wohnung","wohnungstür","tasche","jacke","hose","mütze",
+      "mütze","brille","maske","schere","flasche","tasse","gabel","glocke","pause","minute",
+      "stunde","woche","uhrzeit","freizeit","arbeit","pause","seite","seite1","aufgabe","frage",
+      "antwort","geschichte","seite","übung","linie","reihe","gruppe","runde","regel","ordnung",
+      "wolke","lupe","karte","station","stationenarbeit","tafelarbeit","musik","farbe","schrift","schriftart",
+      "maus","ente","ente1","ente2","katze","ziege","kuh","milchkanne","scheune","weide"
+    ],
+    das: [
+      "kind","mädchen","baby","enkelkind","geschwister","team","essen","trinken","obst","gemüse",
+      "brot","brötchen","wasser","eis","kakao","frühstück","mittagessen","abendessen","zimmer","wohnzimmer",
+      "kinderzimmer","schlafzimmer","bad","badzimmer","auto","fahrrad","moped","boot","flugzeug","haus",
+      "wohnhaus","reihenhaus","dach","fenster","dachfenster","buch","heft","blatt","blätterdach","federmäppchen",
+      "lineal","linealset","mäppchen","poster","bild","foto","video","spiel","brettspiel","puzzle",
+      "spielzeug","kuscheltier","handy","tablet","telefon","sofa","bett","kissen","tuch","handtuch",
+      "licht","feuer","feuerwerk","tor","fensterglas","papier","werkzeug","holz","metall","glas",
+      "wasserbecken","aquarium","terrarium","regal","keller","dachgeschoss","klavier","instrument","lied","wort",
+      "wortfeld","wortspiel","diktat","diktiergerät","heftklammergerät","linealbrett","plakat","projekt","planschbecken","lagerfeuer",
+      "brotmesser","tagebuch","linealholz","seil","spielseil","seilspiel","parkhaus","klettergerüst","fahrradlicht","tagewerk"
+    ]
+  };
+
+  // Labels für Stats etc. (falls nötig später)
+  const ARTICLE_LABELS = {
+    der: "der",
+    die: "die",
+    das: "das"
+  };
+
+  // --- Zustand ---
+  let selectedMode = null;    // 'training', 't3', 't5', 't10'
+  let isTrainingMode = false;
+
+  let timeLimit = 0;
+  let timeLeft = 0;
+  let timerId = null;
+
+  let currentNoun = "";
+  let currentArticle = ""; // 'der' | 'die' | 'das'
+
+  let position = 0;      // -4..+4, 0 = Mitte
+  let playerPoints = 0;
+  let pcPoints = 0;
+  let questionsCount = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+
+  let gameOver = false;
+
+  // --- DOM ---
+  const startScreen = document.getElementById("start-screen");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+
+  const modeGrid = document.getElementById("mode-grid");
+  const selectedInfo = document.getElementById("selected-info");
+  const startBtn = document.getElementById("start-btn");
+
+  const modeLabel = document.getElementById("mode-label");
+  const timerDisplay = document.getElementById("timer-display");
+  const wordDisplay = document.getElementById("word-display");
+  const feedbackEl = document.getElementById("feedback");
+
+  const statQuestions = document.getElementById("stat-questions");
+  const statCorrect = document.getElementById("stat-correct");
+  const statWrong = document.getElementById("stat-wrong");
+  const statPlayer = document.getElementById("stat-player");
+  const statPc = document.getElementById("stat-pc");
+  const scoreText = document.getElementById("score-text");
+  const trackEl = document.getElementById("track");
+  const arenaWrapper = document.getElementById("arena-wrapper");
+
+  const resultTitle = document.getElementById("result-title");
+  const resultSummary = document.getElementById("result-summary");
+  const finishBtn = document.getElementById("finish-btn");
+  const againBtn = document.getElementById("again-btn");
+
+  const articleButtons = document.querySelectorAll(".article-btn");
+
+  // --- Audio-Helfer ---
+  function playSound(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    try {
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    } catch (e) {
+      console.warn("Audio-Fehler:", e);
+    }
+  }
+
+  // Anzeige: ß -> ss, erster Buchstabe groß
+  function displayWord(raw) {
+    if (!raw) return "";
+    let w = raw;
+    w = w.replace(/ß/g, "ss"); // Schweizer Doppel-s
+    if (w.length > 0) {
+      w = w.charAt(0).toUpperCase() + w.slice(1);
+    }
+    return w;
+  }
+
+  // --- Modus-Auswahl ---
+  modeGrid.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.mode;
+      selectedMode = (selectedMode === m) ? null : m;
+      modeGrid.querySelectorAll(".mode-btn").forEach(b => {
+        b.classList.toggle("selected", b.dataset.mode === selectedMode);
+      });
+      updateStartState();
+    });
+  });
+
+  function updateStartState() {
+    if (!selectedMode) {
+      selectedInfo.textContent = "Bitte einen Modus auswählen.";
+      startBtn.disabled = true;
+      return;
+    }
+    let modeText = "";
+    if (selectedMode === "training") {
+      modeText = "Training ohne Timer und ohne Wettkampf";
+    } else if (selectedMode === "t3") {
+      modeText = "Wettkampf mit 3 Sekunden pro Wort";
+    } else if (selectedMode === "t5") {
+      modeText = "Wettkampf mit 5 Sekunden pro Wort";
+    } else if (selectedMode === "t10") {
+      modeText = "Wettkampf mit 10 Sekunden pro Wort";
+    }
+    selectedInfo.textContent = modeText;
+    startBtn.disabled = false;
+  }
+
+  startBtn.addEventListener("click", startGame);
+
+  function startGame() {
+    isTrainingMode = (selectedMode === "training");
+    gameOver = false;
+
+    questionsCount = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    position = 0;
+    playerPoints = 0;
+    pcPoints = 0;
+
+    if (isTrainingMode) {
+      arenaWrapper.classList.add("hidden");
+      timerDisplay.textContent = "Kein Timer (Training)";
+    } else {
+      arenaWrapper.classList.remove("hidden");
+      timeLimit = TIME_LIMITS[selectedMode] || 10;
+    }
+
+    updateStats();
+    buildTrack();
+    updateTrack();
+
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+
+    let modeText = "";
+    if (isTrainingMode) modeText = "Training: Artikel ohne Timer";
+    else if (selectedMode === "t3") modeText = "Wettkampf: 3 Sekunden pro Wort";
+    else if (selectedMode === "t5") modeText = "Wettkampf: 5 Sekunden pro Wort";
+    else if (selectedMode === "t10") modeText = "Wettkampf: 10 Sekunden pro Wort";
+    modeLabel.textContent = modeText;
+
+    startScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+
+    nextQuestion();
+  }
+
+  // --- Generator ---
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function pickRandomArticle() {
+    const keys = ["der", "die", "das"];
+    return keys[randInt(0, keys.length - 1)];
+  }
+
+  function pickRandomNoun(article) {
+    const arr = NOUNS[article];
+    const idx = randInt(0, arr.length - 1);
+    return arr[idx];
+  }
+
+  function nextQuestion() {
+    if (gameOver) return;
+
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+
+    currentArticle = pickRandomArticle();
+    currentNoun = pickRandomNoun(currentArticle);
+
+    wordDisplay.textContent = displayWord(currentNoun);
+
+    if (!isTrainingMode) {
+      resetTimer();
+    }
+  }
+
+  // --- Timer ---
+  function resetTimer() {
+    if (timerId) clearInterval(timerId);
+    timeLeft = timeLimit;
+    updateTimerUI();
+
+    timerId = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        clearInterval(timerId);
+        timerId = null;
+        handleAnswer(null, true);
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    if (isTrainingMode) {
+      timerDisplay.textContent = "Kein Timer (Training)";
+      timerDisplay.classList.remove("low");
+      return;
+    }
+    timerDisplay.textContent = `Restzeit: ${timeLeft}s`;
+    timerDisplay.classList.toggle("low", timeLeft <= 2);
+  }
+
+  // --- Arena / Marker ---
+  function buildTrack() {
+    trackEl.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "track-cell";
+      if (i === 4) cell.classList.add("mid");
+      trackEl.appendChild(cell);
+    }
+  }
+
+  function updateTrack() {
+    const cells = trackEl.querySelectorAll(".track-cell");
+    cells.forEach(c => {
+      const marker = c.querySelector(".marker");
+      if (marker) c.removeChild(marker);
+    });
+    const idx = position + 4; // -4..+4 -> 0..8
+    if (idx >= 0 && idx < cells.length) {
+      const marker = document.createElement("div");
+      marker.className = "marker";
+      cells[idx].appendChild(marker);
+    }
+    scoreText.textContent = `${playerPoints} : ${pcPoints}`;
+  }
+
+  function updateStats() {
+    statQuestions.textContent = questionsCount.toString();
+    statCorrect.textContent = correctCount.toString();
+    statWrong.textContent = wrongCount.toString();
+    statPlayer.textContent = playerPoints.toString();
+    statPc.textContent = pcPoints.toString();
+  }
+
+  // --- Antwort-Handling ---
+  articleButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const a = btn.getAttribute("data-article");
+      handleAnswer(a, false);
+    });
+  });
+
+  function handleAnswer(chosenArticle, isTimeout) {
+    if (gameOver) return;
+
+    if (!isTrainingMode && timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+
+    questionsCount++;
+
+    const isCorrect = (!isTimeout && chosenArticle === currentArticle);
+
+    if (isCorrect) {
+      correctCount++;
+      feedbackEl.textContent = "Richtig! 👍";
+      feedbackEl.className = "feedback ok";
+      playSound("sound-correct");
+    } else {
+      wrongCount++;
+      feedbackEl.textContent = isTimeout
+        ? "Zeit abgelaufen – das war leider falsch."
+        : "Leider falsch.";
+      feedbackEl.className = "feedback error";
+      playSound("sound-error");
+    }
+
+    if (isTrainingMode) {
+      updateStats();
+      setTimeout(() => {
+        nextQuestion();
+      }, 800);
+      return;
+    }
+
+    // Wettkampf-Logik
+    if (isCorrect) {
+      position = Math.min(position + 1, STEP_WIN);
+    } else {
+      position = Math.max(position - 1, -STEP_WIN);
+    }
+
+    if (position >= STEP_WIN) {
+      playerPoints++;
+      position = 0;
+      feedbackEl.textContent += " Du gewinnst eine Runde!";
+      feedbackEl.className = "feedback ok";
+      playSound("sound-roundwon");
+    } else if (position <= -STEP_WIN) {
+      pcPoints++;
+      position = 0;
+      feedbackEl.textContent += " Der Roboter gewinnt eine Runde.";
+      feedbackEl.className = "feedback error";
+      playSound("sound-roundlost");
+    }
+
+    updateTrack();
+    updateStats();
+
+    if (playerPoints >= POINTS_TO_WIN || pcPoints >= POINTS_TO_WIN) {
+      setTimeout(endGame, 700);
+    } else {
+      setTimeout(() => {
+        nextQuestion();
+      }, 800);
+    }
+  }
+
+  function endGame() {
+    gameOver = true;
+    if (timerId) clearInterval(timerId);
+
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+
+    const win = playerPoints > pcPoints;
+    if (win) {
+      resultTitle.textContent = "Sieg im Artikel-Kampf! 🎉";
+      playSound("sound-gamewon");
+      setTimeout(() => {
+        playSound("sound-youwon");
+      }, 700);
+    } else {
+      resultTitle.textContent = "Der Roboter gewinnt 😕";
+      playSound("sound-gamelost");
+    }
+
+    resultSummary.innerHTML =
+      `Du hast insgesamt <strong>${questionsCount}</strong> Nomen gelöst.<br>` +
+      `Davon waren <strong>${correctCount}</strong> richtig und <strong>${wrongCount}</strong> falsch.<br>` +
+      `Wettkampf-Punkte: <strong>Du ${playerPoints}</strong> – <strong>Roboter ${pcPoints}</strong>.`;
+
+    finishBtn.disabled = false;
+    finishBtn.textContent = "Fertig";
+  }
+
+  // LearningView-Feedback
+  finishBtn.addEventListener("click", () => {
+    finishBtn.disabled = true;
+    finishBtn.textContent = "Erledigt ✔";
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage("AppSolved", "*");
+      }
+    } catch (e) {
+      console.warn("LearningView-AppSolved nicht möglich:", e);
+    }
+  });
+
+  againBtn.addEventListener("click", () => {
+    resultScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+  });
+
+  // --- Init ---
+  (function init() {
+    buildTrack();
+    updateTrack();
+    updateStartState();
+  })();
+</script>
+</body>
+</html>
