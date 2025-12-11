@@ -426,7 +426,6 @@
     ]
   };
 
-  // Labels für Stats etc. (falls nötig später)
   const ARTICLE_LABELS = {
     der: "der",
     die: "die",
@@ -452,6 +451,7 @@
   let wrongCount = 0;
 
   let gameOver = false;
+  let isAnswerLocked = false; // NEU: Klicksperre pro Wort
 
   // --- DOM ---
   const startScreen = document.getElementById("start-screen");
@@ -550,6 +550,7 @@
     position = 0;
     playerPoints = 0;
     pcPoints = 0;
+    isAnswerLocked = false;
 
     if (isTrainingMode) {
       arenaWrapper.classList.add("hidden");
@@ -607,8 +608,14 @@
 
     wordDisplay.textContent = displayWord(currentNoun);
 
+    // NEU: Klicks wieder zulassen
+    isAnswerLocked = false;
+    articleButtons.forEach(btn => btn.disabled = false);
+
     if (!isTrainingMode) {
       resetTimer();
+    } else {
+      timerDisplay.textContent = "Kein Timer (Training)";
     }
   }
 
@@ -683,6 +690,9 @@
 
   function handleAnswer(chosenArticle, isTimeout) {
     if (gameOver) return;
+    if (isAnswerLocked) return;              // NEU: Mehrfachklicks ignorieren
+    isAnswerLocked = true;
+    articleButtons.forEach(btn => btn.disabled = true);
 
     if (!isTrainingMode && timerId) {
       clearInterval(timerId);
